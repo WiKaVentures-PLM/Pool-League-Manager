@@ -36,7 +36,10 @@ export async function updateSession(request: NextRequest) {
   // carriers review them as part of our A2P 10DLC campaign registration (/sms is
   // the public opt-in call-to-action they vet), and they are linked from the
   // public marketing pages.
-  const publicPaths = ['/', '/login', '/signup', '/pricing', '/privacy', '/terms', '/sms', '/auth/confirm', '/forgot-password', '/reset-password'];
+  const publicPaths = ['/', '/login', '/signup', '/pricing', '/privacy', '/terms', '/sms', '/auth/confirm', '/forgot-password', '/reset-password',
+    // Marketing pages, and files that search engines and phones fetch signed out
+    '/apa-league-alternative', '/how-to-run-a-pool-league', '/pool-league-scheduling', '/pool-league-score-tracking',
+    '/robots.txt', '/sitemap.xml', '/manifest.webmanifest', '/sw.js'];
   const isPublicPath = publicPaths.some(p =>
     pathname === p || pathname.startsWith(p + '/')
   );
