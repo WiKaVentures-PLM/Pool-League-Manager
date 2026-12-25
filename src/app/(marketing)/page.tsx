@@ -69,15 +69,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Social proof */}
-      <section className="py-8 px-4 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-slate-500 text-sm font-medium">
-            Trusted by league organizers managing teams across the Midwest and beyond
-          </p>
-        </div>
-      </section>
-
       {/* App mockup / screenshot */}
       <section className="py-16 px-4 bg-slate-50">
         <div className="max-w-5xl mx-auto">
