@@ -1,28 +1,17 @@
 -- 00016_insert_rls_policies.sql
--- C4-C6: Add missing INSERT RLS policies for profiles, organizations,
--- and league_settings.
+-- Who may add rows to profiles, organizations and league_settings.
 
--- ═══════════════════════════════════════════════════════════════════
--- C4. profiles INSERT — a user can only create their own profile row
--- ═══════════════════════════════════════════════════════════════════
-CREATE POLICY "profiles_insert" ON profiles FOR INSERT WITH CHECK (
-  auth_user_id = auth.uid()
-);
+-- C4, C5. Nobody inserts profiles or organizations directly. A row policy can
+-- check whose row it is but not what the columns say, so allowing it would let
+-- a new user add their own profile with is_super_admin = true, or a league
+-- already marked as paid. Signup uses create_org_with_admin, and other sign-ins
+-- use ensure_profile (00023); both run with their own rights.
+REVOKE INSERT ON public.profiles, public.organizations FROM anon, authenticated;
+DROP POLICY IF EXISTS "profiles_insert" ON public.profiles;
+DROP POLICY IF EXISTS "orgs_insert" ON public.organizations;
 
--- ═══════════════════════════════════════════════════════════════════
--- C5. organizations INSERT — any authenticated user can create an org
--- (the create_org_with_admin RPC handles the full flow, but direct
--- inserts should still be gated to authenticated users)
--- ═══════════════════════════════════════════════════════════════════
-CREATE POLICY "orgs_insert" ON organizations FOR INSERT WITH CHECK (
-  auth.uid() IS NOT NULL
-);
-
--- ═══════════════════════════════════════════════════════════════════
--- C6. league_settings INSERT — only org admins can create settings
--- (normally created by create_org_with_admin, but the policy ensures
--- direct inserts are also protected)
--- ═══════════════════════════════════════════════════════════════════
-CREATE POLICY "league_settings_insert" ON league_settings FOR INSERT WITH CHECK (
+-- C6. league_settings INSERT: only that league's admins
+DROP POLICY IF EXISTS "league_settings_insert" ON public.league_settings;
+CREATE POLICY "league_settings_insert" ON public.league_settings FOR INSERT WITH CHECK (
   org_id = auth_org_id() AND auth_org_role() = 'admin'
 );
