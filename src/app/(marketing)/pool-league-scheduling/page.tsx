@@ -84,7 +84,7 @@ export default function PoolLeagueScheduling() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Venue Management and Rotation</h2>
           <p className="text-slate-600 leading-relaxed mb-6">
-            Many pool leagues play at multiple bars, with each team having a "home" venue. The schedule should balance home and away matches so no team plays too many weeks in a row at one location. Some leagues rotate through a circuit of bars — Monday at The Corner Pocket, next Monday at Rack City, and so on. Managing venue assignments in a spreadsheet is painful: you are essentially solving a constraint satisfaction problem by hand. Pool League Manager lets you assign home venues to teams and automatically balances home/away distribution across the season.
+            Many pool leagues play at multiple bars, with each team having a &quot;home&quot; venue. The schedule should balance home and away matches so no team plays too many weeks in a row at one location. Some leagues rotate through a circuit of bars — Monday at The Corner Pocket, next Monday at Rack City, and so on. Managing venue assignments in a spreadsheet is painful: you are essentially solving a constraint satisfaction problem by hand. Pool League Manager lets you assign home venues to teams and automatically balances home/away distribution across the season.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Why Spreadsheets Fail at League Scheduling</h2>
@@ -97,7 +97,7 @@ export default function PoolLeagueScheduling() {
             <li><strong>No conflict detection</strong> — spreadsheets cannot tell you that you scheduled two matches at the same venue on the same night.</li>
             <li><strong>Holiday gaps</strong> — inserting a break for Thanksgiving or Christmas means manually shifting every remaining week.</li>
             <li><strong>Mid-season changes</strong> — if a team drops out or a new team joins, you have to rebuild the entire schedule from scratch.</li>
-            <li><strong>Version control</strong> — someone emails "updated schedule v3 FINAL (2).xlsx" and nobody knows which version is current.</li>
+            <li><strong>Version control</strong> — someone emails &quot;updated schedule v3 FINAL (2).xlsx&quot; and nobody knows which version is current.</li>
           </ul>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Double Round-Robin and Split Seasons</h2>

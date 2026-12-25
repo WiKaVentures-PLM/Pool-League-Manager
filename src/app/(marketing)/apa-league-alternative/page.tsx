@@ -48,8 +48,8 @@ export default function APALeagueAlternative() {
             APA is a franchise system. When you join APA, you get:
           </p>
           <ul className="space-y-2 text-slate-600 mb-6 list-disc pl-6">
-            <li><strong>The Equalizer handicap system</strong> — APA's proprietary skill-level system that rates players from 2 to 7 (8-ball) or 1 to 9 (9-ball).</li>
-            <li><strong>League management software</strong> — APA's own platform for schedules, scores, and standings (available only to APA members).</li>
+            <li><strong>The Equalizer handicap system</strong> — APA&apos;s proprietary skill-level system that rates players from 2 to 7 (8-ball) or 1 to 9 (9-ball).</li>
+            <li><strong>League management software</strong> — APA&apos;s own platform for schedules, scores, and standings (available only to APA members).</li>
             <li><strong>National tournament pathway</strong> — teams can qualify for APA nationals in Las Vegas, which is a significant draw for competitive players.</li>
             <li><strong>Brand recognition</strong> — APA is a known brand. Players who move to a new city can find an APA league quickly.</li>
             <li><strong>League operator support</strong> — APA provides training and resources for local operators who run leagues in their area.</li>
@@ -57,7 +57,7 @@ export default function APALeagueAlternative() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">What APA Costs</h2>
           <p className="text-slate-600 leading-relaxed mb-6">
-            APA membership is not free. Players typically pay weekly dues — usually $5–10 per player per week — which add up over a season. A portion goes to APA national, a portion funds prize pools, and a portion goes to the local operator. For a team of 5 playing 16 weeks, that is $400–800 per team per season in total dues. There are also franchise fees for operators and rules about how leagues must be structured. You play APA's way, on APA's schedule, with APA's rules.
+            APA membership is not free. Players typically pay weekly dues — usually $5–10 per player per week — which add up over a season. A portion goes to APA national, a portion funds prize pools, and a portion goes to the local operator. For a team of 5 playing 16 weeks, that is $400–800 per team per season in total dues. There are also franchise fees for operators and rules about how leagues must be structured. You play APA&apos;s way, on APA&apos;s schedule, with APA&apos;s rules.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">What Independent Leagues Need</h2>
@@ -69,12 +69,12 @@ export default function APALeagueAlternative() {
             <li><strong>Lower cost for players</strong> — without franchise fees flowing upstream, player costs can be dramatically lower or even zero.</li>
             <li><strong>Flexible scheduling</strong> — play on any night, any frequency. APA typically locks you into a specific weeknight.</li>
             <li><strong>Local focus</strong> — many bar leagues are about community and fun, not qualifying for nationals. The league exists to bring people together on Tuesday nights, not to feed a tournament pipeline.</li>
-            <li><strong>Custom scoring</strong> — use your own point system, handicap method, or match format. You are not locked into APA's Equalizer.</li>
+            <li><strong>Custom scoring</strong> — use your own point system, handicap method, or match format. You are not locked into APA&apos;s Equalizer.</li>
           </ul>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Where APA Falls Short for Independents</h2>
           <p className="text-slate-600 leading-relaxed mb-6">
-            APA's software is only available to APA members. If you leave APA or start an independent league from scratch, you are on your own for league management tools. Most independent organizers fall back to spreadsheets, paper scoresheets, and group text threads. That works for a few weeks — until the organizer gets burned out from the manual work and the league falls apart. The gap is not the competition or the brand — it is the software. Independent leagues need the same scheduling, scoring, and standings tools that APA provides, without the franchise overhead.
+            APA&apos;s software is only available to APA members. If you leave APA or start an independent league from scratch, you are on your own for league management tools. Most independent organizers fall back to spreadsheets, paper scoresheets, and group text threads. That works for a few weeks — until the organizer gets burned out from the manual work and the league falls apart. The gap is not the competition or the brand — it is the software. Independent leagues need the same scheduling, scoring, and standings tools that APA provides, without the franchise overhead.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">How Pool League Manager Compares</h2>
@@ -112,7 +112,7 @@ export default function APALeagueAlternative() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Pricing: APA vs Pool League Manager</h2>
           <p className="text-slate-600 leading-relaxed mb-6">
-            APA costs each player $5–10 per week. For a 5-player team over a 16-week season, that is $400–800 per team — or $3,200–6,400 for an 8-team league. Pool League Manager starts at $0 for small leagues (up to 5 teams) and tops out at $20/month for the Premium plan with unlimited teams and multiple leagues. Even the most expensive PLM plan costs less per season than a single team's APA dues. The math is not close.
+            APA costs each player $5–10 per week. For a 5-player team over a 16-week season, that is $400–800 per team — or $3,200–6,400 for an 8-team league. Pool League Manager starts at $0 for small leagues (up to 5 teams) and tops out at $20/month for the Premium plan with unlimited teams and multiple leagues. Even the most expensive PLM plan costs less per season than a single team&apos;s APA dues. The math is not close.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">When APA Is the Better Choice</h2>
@@ -122,7 +122,7 @@ export default function APALeagueAlternative() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Switching from APA</h2>
           <p className="text-slate-600 leading-relaxed mb-6">
-            If you are currently in APA and thinking about going independent, the transition is straightforward. Set up your league in <Link href="/" className="text-emerald-600 hover:text-emerald-700 font-semibold">Pool League Manager</Link>, add your existing teams and players, and generate your first independent season schedule. Your players will notice the lower cost immediately and the software handles everything APA's platform used to handle — scheduling, scores, and standings. You lose the tournament pathway but gain complete control over your league.
+            If you are currently in APA and thinking about going independent, the transition is straightforward. Set up your league in <Link href="/" className="text-emerald-600 hover:text-emerald-700 font-semibold">Pool League Manager</Link>, add your existing teams and players, and generate your first independent season schedule. Your players will notice the lower cost immediately and the software handles everything APA&apos;s platform used to handle — scheduling, scores, and standings. You lose the tournament pathway but gain complete control over your league.
           </p>
         </div>
 

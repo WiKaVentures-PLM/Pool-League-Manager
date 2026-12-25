@@ -65,7 +65,7 @@ export default function PoolLeagueScoreTracking() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Dual-Submission Verification</h2>
           <p className="text-slate-600 leading-relaxed mb-6">
-            One of the most powerful features of digital score tracking is dual submission. Both team captains submit the score independently. If the two submissions match, the score is automatically approved. If they do not match, the system flags the discrepancy and the league organizer can review and resolve it. This catches honest mistakes ("I thought Mike won that last game") and prevents intentional score manipulation. It is the digital equivalent of having both captains sign the scoresheet — but it actually works because the system enforces it.
+            One of the most powerful features of digital score tracking is dual submission. Both team captains submit the score independently. If the two submissions match, the score is automatically approved. If they do not match, the system flags the discrepancy and the league organizer can review and resolve it. This catches honest mistakes (&quot;I thought Mike won that last game&quot;) and prevents intentional score manipulation. It is the digital equivalent of having both captains sign the scoresheet — but it actually works because the system enforces it.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Photo Scoresheet Scanning with OCR</h2>
@@ -75,7 +75,7 @@ export default function PoolLeagueScoreTracking() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Real-Time Standings</h2>
           <p className="text-slate-600 leading-relaxed mb-6">
-            The biggest benefit of digital score tracking is instant standings. The moment a score is submitted and verified, team rankings update. Win percentages recalculate. Player stats refresh. Everyone in the league can check standings on their phone at any time. This keeps engagement high throughout the season — players check standings the way sports fans check box scores. It also eliminates the "when are standings coming out?" texts to the organizer.
+            The biggest benefit of digital score tracking is instant standings. The moment a score is submitted and verified, team rankings update. Win percentages recalculate. Player stats refresh. Everyone in the league can check standings on their phone at any time. This keeps engagement high throughout the season — players check standings the way sports fans check box scores. It also eliminates the &quot;when are standings coming out?&quot; texts to the organizer.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-12 mb-4">Player-Level Statistics</h2>
