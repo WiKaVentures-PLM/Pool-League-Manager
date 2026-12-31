@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { safeNext, START } from '@/lib/next-path';
 import { requestPasswordReset } from '../login/actions';
 
-export default function ForgotPasswordPage() {
+export default function ForgotPasswordPage({ searchParams }: { searchParams: { next?: string } }) {
+  const next = safeNext(searchParams.next);
+  const loginPath = next === START ? '/login' : `/login?next=${encodeURIComponent(next)}`;
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -16,6 +19,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
+    formData.set('next', next);
     const result = await requestPasswordReset(formData);
 
     if (result?.error) {
@@ -41,7 +45,7 @@ export default function ForgotPasswordPage() {
               {success}
             </div>
             <Link
-              href="/login"
+              href={loginPath}
               className="block w-full py-4 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-colors text-center"
             >
               Back to Sign In
@@ -82,7 +86,7 @@ export default function ForgotPasswordPage() {
 
         <p className="mt-6 text-center text-slate-600">
           Remember your password?{' '}
-          <Link href="/login" className="text-emerald-600 hover:text-emerald-700 font-semibold">
+          <Link href={loginPath} className="text-emerald-600 hover:text-emerald-700 font-semibold">
             Sign In
           </Link>
         </p>

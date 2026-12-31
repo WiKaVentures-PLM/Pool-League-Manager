@@ -22,7 +22,7 @@ export default function SignupPage() {
       setError(result.error);
       setLoading(false);
     } else {
-      router.push('/onboarding');
+      router.push('/dashboard');
       router.refresh();
     }
   }

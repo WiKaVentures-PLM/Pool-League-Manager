@@ -4,10 +4,10 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy Policy | Pool League Manager',
   description:
-    'How Pool League Manager collects, uses, and protects your information, including our SMS messaging program.',
+    'How Pool League Manager and Bar Room Buddies collect, use, and protect your information, including our SMS messaging program.',
 };
 
-const LAST_UPDATED = 'October 4, 2026';
+const LAST_UPDATED = 'December 31, 2026';
 
 export default function PrivacyPage() {
   return (
@@ -45,7 +45,8 @@ export default function PrivacyPage() {
             <p>
               Pool League Manager (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) provides
               software that amateur pool and billiards leagues use to manage teams, schedules,
-              scores, and standings. This policy explains what information we collect, why we
+              scores, and standings, and Bar Room Buddies, which venues use to keep score and stats for
+              their games. One account works on both. This policy explains what information we collect, why we
               collect it, and what choices you have. It applies to{' '}
               <span className="text-white">pool-league-manager.com</span> and to our SMS messaging
               program.
@@ -69,6 +70,17 @@ export default function PrivacyPage() {
                 <span className="text-white font-semibold">League data.</span> Team names, player
                 names, schedules, match results, and standings that you or your league
                 administrator enter.
+              </li>
+              <li>
+                <span className="text-white font-semibold">Venue activity.</span> The venues you join,
+                when you check in, your teams, and the games you play there with their scores.
+                Venues can also add the names of guests who play without an account.
+              </li>
+              <li>
+                <span className="text-white font-semibold">Google or Facebook sign-in.</span> If you
+                sign in this way, we receive your name, email address, account number there, and a
+                link to your profile picture. We use them only to sign you in and name your account.
+                We never see your password there, and we never post anything.
               </li>
               <li>
                 <span className="text-white font-semibold">Scoresheet images.</span> If you submit
@@ -186,7 +198,9 @@ export default function PrivacyPage() {
             </ul>
             <p className="mt-4">
               Other members of your league will see league data you would expect them to see, such
-              as schedules, match results, and standings. We may also disclose information if
+              as schedules, match results, and standings. People at a venue you join can see your name,
+              whether you are checked in, and your games there, and the venue&rsquo;s TV shows the
+              names and scores of the people playing. We may also disclose information if
               required by law.
             </p>
           </section>
@@ -198,6 +212,28 @@ export default function PrivacyPage() {
               of the product is in historical standings and player statistics. Scoresheet images are
               retained with the match record they document. You may ask us to delete your account
               and its data at any time using the contact address below.
+            </p>
+          </section>
+
+          <section id="delete">
+            <h2 className="text-2xl font-bold text-white mb-4">Deleting your account</h2>
+            <p>
+              Email{' '}
+              <a
+                href="mailto:support@pool-league-manager.com?subject=Delete%20my%20account"
+                className="text-emerald-400 hover:text-emerald-300 transition-colors"
+              >
+                support@pool-league-manager.com
+              </a>{' '}
+              from the address on your account and ask us to delete it. We will do it within 30
+              days. This removes your sign-in, name, email address, venue memberships and check-ins.
+              Scores of games you played at a venue stay in its history under &ldquo;Former
+              player&rdquo;, and league records you appear in stay with that league unless you ask
+              us to remove your name from them.
+            </p>
+            <p className="mt-4">
+              You can also remove our access in your Google or Facebook settings. That stops us from
+              signing you in that way, but does not delete your account here.
             </p>
           </section>
 

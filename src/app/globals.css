@@ -1,3 +1,32 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Bar Room Buddies: the venue pages */
+:root {
+  --accent-color: #22c55e;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Bracket connector lines */
+.bracket-hline {
+  border-top: 2px solid #d1d5db;
+}
+.dark .bracket-hline {
+  border-top-color: #4b5563;
+}
+
+.buddies,
+.buddies * {
+  transition-property: background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-in-out;
+}
+
+/* Past the ends of the page, where phones show the body */
+body:has(> .buddies.dark) {
+  background-color: #030712;
+}

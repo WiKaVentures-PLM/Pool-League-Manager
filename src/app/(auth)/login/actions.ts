@@ -2,7 +2,9 @@
 
 import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
-import { createServerSupabaseClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { recordLogin } from '@/lib/auth/record-login';
+import { safeNext, START } from '@/lib/next-path';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export async function login(formData: FormData) {
   const supabase = createServerSupabaseClient();
@@ -13,31 +15,11 @@ export async function login(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
+    if (error.code === 'email_not_confirmed') return { error: 'Open the link we emailed you to confirm your address, then sign in.' };
     return { error: 'Invalid email or password' };
   }
 
-  // Record the login for the platform admin view. Supabase only keeps
-  // last_sign_in_at (a timestamp, not a count) and its own audit log is empty
-  // on this project, so this ledger is our source of truth. Never let a
-  // bookkeeping failure block a successful sign-in.
-  if (data.user) {
-    try {
-      const serviceClient = createServiceRoleClient();
-      const { data: profile } = await serviceClient
-        .from('profiles')
-        .select('id')
-        .eq('auth_user_id', data.user.id)
-        .maybeSingle();
-
-      await serviceClient.from('login_events').insert({
-        auth_user_id: data.user.id,
-        profile_id: profile?.id ?? null,
-        email: data.user.email ?? email,
-      });
-    } catch (err) {
-      console.error('Failed to record login event:', err);
-    }
-  }
+  if (data.user) await recordLogin(data.user);
 
   return { error: null };
 }
@@ -57,10 +39,12 @@ export async function requestPasswordReset(formData: FormData) {
   );
   const email = formData.get('email') as string;
 
+  const next = safeNext(formData.get('next') as string | null);
+
   if (!email) return { error: 'Email is required' };
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${headers().get('origin') || 'https://pool-league-manager.com'}/reset-password`,
+    redirectTo: `${headers().get('origin') || 'https://pool-league-manager.com'}/reset-password${next === START ? '' : `?next=${encodeURIComponent(next)}`}`,
   });
 
   if (error) {

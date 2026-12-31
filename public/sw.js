@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pool-league-v2';
+const CACHE_NAME = 'pool-league-v3';
 
 // Only precache public, non-auth-gated resources
 const PRECACHE_URLS = [
@@ -37,11 +37,16 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
 
-  // Skip Supabase API calls and auth
-  if (url.hostname.includes('supabase') || url.pathname.startsWith('/api/')) return;
+  // Skip other sites, the database among them, and our own API
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+
+  // Venues, their games and TVs always come from the network. A TV checks
+  // /tv/version to see when to update, so an old answer would freeze it.
+  const buddiesRoutes = ['/play', '/venues', '/join', '/tv'];
+  if (buddiesRoutes.some((route) => url.pathname === route || url.pathname.startsWith(route + '/'))) return;
 
   // Skip auth-gated routes — don't cache these
-  const authRoutes = ['/dashboard', '/standings', '/submit', '/teams', '/schedule', '/admin', '/settings'];
+  const authRoutes = ['/start', '/select-league', '/players', '/history', '/super-admin', '/dashboard', '/standings', '/submit', '/teams', '/schedule', '/admin', '/settings'];
   if (authRoutes.some((route) => url.pathname.startsWith(route))) {
     // Network-only for auth routes, no caching
     event.respondWith(

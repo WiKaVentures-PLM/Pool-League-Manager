@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/dashboard', '/admin', '/settings', '/api'],
+        disallow: ['/dashboard', '/admin', '/settings', '/api', '/start', '/play', '/venues', '/join', '/tv'],
       },
     ],
     sitemap: 'https://pool-league-manager.com/sitemap.xml',

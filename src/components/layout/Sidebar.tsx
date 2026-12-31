@@ -14,6 +14,7 @@ import {
   Settings,
   Shield,
   Send,
+  Store,
 } from 'lucide-react';
 
 const navItems = [
@@ -65,6 +66,14 @@ export function Sidebar() {
               </Link>
             );
           })}
+
+          <Link
+            href="/play"
+            className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+          >
+            <Store className="w-5 h-5" />
+            Venues &amp; Games
+          </Link>
 
           {profile?.is_super_admin && (
             <Link

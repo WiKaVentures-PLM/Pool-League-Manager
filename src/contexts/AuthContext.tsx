@@ -31,6 +31,8 @@ interface AuthState {
    * act in yet. The app routes them to /select-league instead of guessing.
    */
   needsLeagueChoice: boolean;
+  /** True once it is certain that this user is in no league at all. */
+  hasNoLeague: boolean;
   loading: boolean;
 }
 
@@ -50,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     organization: null,
     leagues: [],
     needsLeagueChoice: false,
+    hasNoLeague: false,
     loading: true,
   });
 
@@ -104,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Only ask when there is a genuine choice to make and they have not
       // made it. One league, or an existing choice, goes straight through.
       needsLeagueChoice: leagues.length > 1 && !profile.active_org_id,
+      hasNoLeague: !leaguesError && leagues.length === 0,
       loading: false,
     });
   }
@@ -125,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user) {
       await loadUserData(user);
     } else {
-      setState({ user: null, profile: null, membership: null, organization: null, leagues: [], needsLeagueChoice: false, loading: false });
+      setState({ user: null, profile: null, membership: null, organization: null, leagues: [], needsLeagueChoice: false, hasNoLeague: false, loading: false });
     }
   }
 
@@ -147,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('Local sign-out cleanup failed:', err);
     }
 
-    setState({ user: null, profile: null, membership: null, organization: null, leagues: [], needsLeagueChoice: false, loading: false });
+    setState({ user: null, profile: null, membership: null, organization: null, leagues: [], needsLeagueChoice: false, hasNoLeague: false, loading: false });
   }
 
   useEffect(() => {
@@ -165,7 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const user = session.user;
         setTimeout(() => { void loadUserData(user); }, 0);
       } else if (event === 'SIGNED_OUT') {
-        setState({ user: null, profile: null, membership: null, organization: null, leagues: [], needsLeagueChoice: false, loading: false });
+        setState({ user: null, profile: null, membership: null, organization: null, leagues: [], needsLeagueChoice: false, hasNoLeague: false, loading: false });
       }
     });
 

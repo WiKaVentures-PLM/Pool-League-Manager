@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { safeNext } from '@/lib/next-path';
 import { updatePassword } from '../login/actions';
 
 /** Signs in with the link from the email. Someone already signed in can also change their password here. */
@@ -21,8 +21,7 @@ async function openLink(hash: string) {
   return Boolean(data.user);
 }
 
-export default function ResetPasswordPage() {
-  const router = useRouter();
+export default function ResetPasswordPage({ searchParams }: { searchParams: { next?: string } }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [link, setLink] = useState<'checking' | 'good' | 'bad'>('checking');
@@ -31,9 +30,9 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     if (opened.current) return;
     opened.current = true;
-    const { hash, pathname } = window.location;
+    const { hash, pathname, search } = window.location;
     // The link signs people in, so it does not stay in the address bar
-    window.history.replaceState(null, '', pathname);
+    window.history.replaceState(null, '', pathname + search);
     openLink(hash).then((ok) => setLink(ok ? 'good' : 'bad'), () => setLink('bad'));
   }, []);
 
@@ -58,8 +57,7 @@ export default function ResetPasswordPage() {
       setError(result.error);
       setLoading(false);
     } else {
-      router.push('/dashboard');
-      router.refresh();
+      window.location.assign(safeNext(searchParams.next));
     }
   }
 

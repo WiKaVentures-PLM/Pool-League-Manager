@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { safeNext } from '@/lib/next-path';
 
 // Routes that require admin role — non-admins are redirected to /dashboard
 const ADMIN_ROUTES = ['/admin', '/settings'];
@@ -36,13 +37,15 @@ export async function updateSession(request: NextRequest) {
   // carriers review them as part of our A2P 10DLC campaign registration (/sms is
   // the public opt-in call-to-action they vet), and they are linked from the
   // public marketing pages.
-  const publicPaths = ['/', '/login', '/signup', '/pricing', '/privacy', '/terms', '/sms', '/auth/confirm', '/forgot-password', '/reset-password',
+  const publicPaths = ['/', '/login', '/signup', '/pricing', '/privacy', '/terms', '/sms', '/auth/confirm', '/auth/callback', '/forgot-password', '/reset-password',
     // Marketing pages, and files that search engines and phones fetch signed out
     '/apa-league-alternative', '/how-to-run-a-pool-league', '/pool-league-scheduling', '/pool-league-score-tracking',
     '/robots.txt', '/sitemap.xml', '/manifest.webmanifest', '/sw.js'];
   const isPublicPath = publicPaths.some(p =>
     pathname === p || pathname.startsWith(p + '/')
-  );
+  )
+    // A TV has no account, but connecting one needs its manager's
+    || pathname === '/tv' || pathname === '/tv/version';
 
   // A bare NextResponse.redirect() starts with no cookies, so any tokens
   // Supabase refreshed during this request would be silently discarded —
@@ -56,11 +59,12 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!user && !isPublicPath) {
-    return redirectTo('/login');
+    // Comes back to this page after signing in
+    return redirectTo(`/login?next=${encodeURIComponent(pathname + request.nextUrl.search)}`);
   }
 
   if (user && (pathname === '/login' || pathname === '/signup')) {
-    return redirectTo('/dashboard');
+    return redirectTo(safeNext(request.nextUrl.searchParams.get('next')));
   }
 
   // ─── H11: Role-based route protection ───

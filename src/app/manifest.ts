@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Pool League Manager',
     short_name: 'Pool League',
     description: 'Manage your pool league - teams, schedules, scores, and standings',
-    start_url: '/dashboard',
+    start_url: '/start',
     display: 'standalone',
     background_color: '#ffffff',
     theme_color: '#059669',
