@@ -6,13 +6,14 @@ import {
   KIND_LABELS, formatLabel, inLine, rotationLabel, type EventDetail, type EventGame, type Table,
 } from '@/buddies/lib/venues/events';
 import { kingOf, pairsOf, tableRecords } from '@/buddies/lib/venues/open-table';
+import { liveScores, totalOf } from '@/buddies/lib/venues/pepper';
 import type { TvScreen } from '@/buddies/lib/venues/tv';
 import FitName from './FitName';
 import { MatchSlide, matchFooter } from './MatchSlide';
-import { ManyTablesSlide, OpenTableSlide, openTableFooter } from './OpenTableSlide';
+import { ManyTablesSlide, OpenTableSlide, NextInLine, openTableFooter } from './OpenTableSlide';
 import { RoundRobinSlide, TopScorers } from './RoundRobinSlide';
 import TvBracket, { SideLabel, TvBothSides } from './TvBracket';
-import { TwoTeamsSlide, twoTeamsFooter } from './TwoTeamsSlide';
+import { PepperSlide, TwoTeamsSlide, twoTeamsFooter } from './TwoTeamsSlide';
 import { FooterCard, Names, Panel, Players, nameOf } from './parts';
 
 export interface Slide {
@@ -77,11 +78,11 @@ function TableCard({ label, tableId, event, game, large }: { label: string; tabl
             event={event!}
             entry={s.entry}
             name={s.name}
-            score={event!.format === 'single' ? undefined : s.score}
+            score={liveScores(event!, game)?.[s.side - 1] ?? (event!.format === 'single' ? undefined : s.score)}
             color={event!.kind === 'team_round_robin' ? TEAM_COLORS[s.side] : undefined}
           />
         ))}
-        {state && tables[at].sides.map((entry) => <Side key={entry} event={event!} entry={entry} name={nameOf(event!, entry)} crown={entry === king} score={totals.find((t) => t.entry === entry)?.points} />)}
+        {state && tables[at].sides.map((entry, i) => <Side key={entry} event={event!} entry={entry} name={nameOf(event!, entry)} crown={entry === king} score={event!.scoring === 'pepper' ? totalOf(event!, tables[at].sides)[i] : totals.find((t) => t.entry === entry)?.points} />)}
         {!game && !state && <p className="text-center text-gray-500">Free</p>}
       </div>
       {state && !twoTeams && (
@@ -131,7 +132,7 @@ function GameCard({ label, event, game, playing = false }: { label: string; even
           event={event}
           entry={s.entry}
           name={s.name}
-          score={playing && event.format !== 'single' ? s.score : undefined}
+          score={liveScores(event, game)?.[s.side - 1] ?? (playing && event.format !== 'single' ? s.score : undefined)}
           color={event.kind === 'team_round_robin' ? TEAM_COLORS[s.side] : undefined}
         />
       ))}
@@ -203,7 +204,9 @@ function tournamentSlides(event: EventDetail): Slide[] {
       ) : <TvBracket event={event} rounds={rounds} />,
     }));
   if (final && final.sides.every((s) => s.entry !== null)) {
-    parts.push({ label: finals.length > 1 ? 'Second final' : 'Grand final', body: <MatchSlide event={event} game={final} /> });
+    const byHand = event.scoring === 'pepper' && final.status === 'scheduled';
+    parts.push({ label: finals.length > 1 ? 'Second final' : 'Grand final', fills: byHand, body: byHand
+      ? <PepperSlide event={event} sides={[final.sides[0].entry!, final.sides[1].entry!]} /> : <MatchSlide event={event} game={final} /> });
   }
   return parts.map(({ label, body, fills }, i) => ({
     key: `${event.id}-${i}`,
@@ -237,6 +240,11 @@ function eventSlides(event: EventDetail): Slide[] {
   const slide = { key: event.id, topic: event.id, title: titleOf(event), subtitle: [event.game, where].filter(Boolean).join(' · ') };
   if (event.kind === 'team_round_robin') {
     return [{ ...slide, subtitle: event.game, body: <RoundRobinSlide event={event} />, footer: roundRobinFooter(event) }];
+  }
+  if (event.scoring === 'pepper' && event.state?.table.length === 2) {
+    const [{ sides }] = pairsOf(event);
+    const below = event.state.rotation !== 'two_teams' ? <NextInLine event={event} /> : event.games.length > 0 ? twoTeamsFooter(event, 1) : undefined;
+    return [{ ...slide, body: <PepperSlide event={event} sides={sides} king={kingOf(event)?.entry} below={below} />, footer: null, fills: true }];
   }
   if (event.state?.rotation === 'two_teams') return [{ ...slide, body: <TwoTeamsSlide event={event} />, footer: twoTeamsFooter(event) }];
   if (event.kind === 'open_table') return [{ ...slide, body: event.state!.table.length > 2 ? <ManyTablesSlide event={event} /> : <OpenTableSlide event={event} />, footer: openTableFooter(event) }];

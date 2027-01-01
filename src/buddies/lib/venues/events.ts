@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
 import { unwrap } from './api';
+import type { Hand, NewHand } from './pepper';
 
 export type EventKind = 'match' | 'open_table' | 'tournament' | 'team_round_robin';
 export type Mode = 'singles' | 'doubles' | 'scotch_doubles' | 'triples';
@@ -122,6 +123,12 @@ export interface EventDetail {
   name: string | null;
   game: string;
   sport: Sport;
+  /** 'pepper': scored hand by hand, see pepper.ts. Null when only the result is entered. */
+  scoring: 'pepper' | null;
+  /** Pepper: the hands of the games being played now, in order. Use handsOf. */
+  hands: Hand[];
+  /** Pepper: tricks in the last hand that was scored. */
+  tricks: number | null;
   /** The usual winning score, when each game has a final score. */
   play_to: number | null;
   mode: Mode;
@@ -322,6 +329,19 @@ export const recordRack = (gameId: string, number: number, side: SideNumber, sco
 
 export const recordTableGame = (eventId: string, number: number, winner: number, loser: number, score?: FinalScore) =>
   rpc<void>('record_table_game', { p_event_id: eventId, p_number: number, p_winner: winner, p_loser: loser, ...scoreArgs(score) });
+
+/** hand.id is made by the app, so that sending the same hand twice counts once. */
+export const recordHand = (eventId: string, hand: NewHand) =>
+  rpc<void>('record_hand', {
+    p_id: hand.id, p_event_id: eventId, p_number: hand.number, p_bidder: hand.bidder, p_other: hand.other,
+    p_call: hand.call, p_bid: hand.bid, p_taken: hand.taken, p_tricks: hand.tricks,
+  });
+
+export const undoHand = (eventId: string, [one, two]: readonly [number, number], number: number) =>
+  rpc<void>('undo_hand', { p_event_id: eventId, p_one: one, p_two: two, p_number: number });
+
+/** The score sheet of a finished game. Empty when only its final score was entered. */
+export const listGameHands = (gameId: string) => rpc<Hand[]>('game_hands', { p_game_id: gameId });
 
 export const recordResult = (gameId: string, winner: SideNumber, loserPoints: number) =>
   rpc<void>('record_game_result', { p_game_id: gameId, p_winner: winner, p_loser_points: loserPoints });

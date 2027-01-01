@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { isBye, isReady, type BracketRound } from '@/buddies/lib/venues/bracket';
 import { playersOf, type EventDetail, type EventGame } from '@/buddies/lib/venues/events';
+import { liveScores } from '@/buddies/lib/venues/pepper';
 import TeamPlayers from './TeamPlayers';
 
 function GameCard({ event, game, href }: { event: EventDetail; game: EventGame; href?: string }) {
@@ -13,7 +14,8 @@ function GameCard({ event, game, href }: { event: EventDetail; game: EventGame; 
     );
   }
   const ready = isReady(game);
-  const started = game.racks.length > 0;
+  const live = liveScores(event, game);
+  const started = game.racks.length > 0 || !!live;
   const table = event.tables.find((t) => t.id === game.table_id);
   const waiting = event.tables.length > 0 && !table && !started;
   const card = (
@@ -27,7 +29,7 @@ function GameCard({ event, game, href }: { event: EventDetail; game: EventGame; 
             {s.name ?? 'To be decided'}
             <TeamPlayers event={event} entry={s.entry} className="truncate pb-0.5 !text-[10px] leading-tight" />
           </span>
-          {started && <span className={`tabular-nums ${s.won ? 'font-bold text-green-700 dark:text-green-400' : 'text-gray-500'}`}>{s.score}</span>}
+          {started && <span className={`tabular-nums ${s.won ? 'font-bold text-green-700 dark:text-green-400' : 'text-gray-500'}`}>{live?.[s.side - 1] ?? s.score}</span>}
         </span>
       ))}
       {ready && (

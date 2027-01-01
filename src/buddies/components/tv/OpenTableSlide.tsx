@@ -1,6 +1,7 @@
 import { Crown, Flame } from 'lucide-react';
 import { ROTATIONS, playersOf, type EventDetail } from '@/buddies/lib/venues/events';
 import { kingOf, longestRun, pairsOf, tableRecords } from '@/buddies/lib/venues/open-table';
+import { totalOf } from '@/buddies/lib/venues/pepper';
 import FitName from './FitName';
 import { FooterCard, Names, Panel, Players, Versus, nameOf } from './parts';
 
@@ -77,7 +78,7 @@ export function ManyTablesSlide({ event }: { event: EventDetail }) {
             <Panel key={i} data-testid="tv-many" tone={king ? 'gold' : 'plain'} className="flex flex-col overflow-hidden px-5 py-2">
               <p className="text-xl font-black leading-tight text-green-400">{table.name}</p>
               <div className={`my-auto grid min-h-0 ${wide ? '' : 'grid-cols-2 gap-6'}`}>
-                {table.sides.map((entry) => (
+                {table.sides.map((entry, s) => (
                   <div key={entry} className="flex min-w-0 items-center gap-3">
                     {entry === king?.entry && <Crown className={`shrink-0 text-yellow-400 ${wide ? 'h-7 w-7' : 'h-12 w-12'}`} fill="currentColor" />}
                     <div className={`min-w-0 flex-1 font-extrabold leading-tight ${wide ? 'text-2xl' : 'text-4xl'}`}>
@@ -85,6 +86,7 @@ export function ManyTablesSlide({ event }: { event: EventDetail }) {
                       <Players event={event} entry={entry} className={wide ? 'text-base' : 'text-xl'} />
                       {!wide && entry === king?.entry && king.streak > 1 && <p className="text-xl font-semibold text-yellow-400">{king.streak} in a row</p>}
                     </div>
+                    {event.scoring === 'pepper' && <span className={`shrink-0 font-black tabular-nums ${wide ? 'text-3xl' : 'text-6xl'}`}>{totalOf(event, table.sides)[s]}</span>}
                   </div>
                 ))}
               </div>
@@ -94,6 +96,23 @@ export function ManyTablesSlide({ event }: { event: EventDetail }) {
       </div>
       <Line event={event} />
     </div>
+  );
+}
+
+/** Who plays next, for when the score sheet needs the room. */
+export function NextInLine({ event }: { event: EventDetail }) {
+  const { queue } = event.state!;
+  return (
+    <FooterCard wide label="Up next" tone="green">
+      {queue.length === 0 && 'Nobody waiting'}
+      {queue.slice(0, 3).map((entry, i) => (
+        <div key={entry} className={`flex gap-3 ${i === 0 ? '' : 'text-2xl text-gray-400'}`}>
+          <span className="tabular-nums">{i + 1}</span>
+          <div className="min-w-0 flex-1"><FitName>{nameOf(event, entry)}</FitName></div>
+        </div>
+      ))}
+      {queue.length > 3 && <p className="text-lg text-gray-400">and {queue.length - 3} more</p>}
+    </FooterCard>
   );
 }
 

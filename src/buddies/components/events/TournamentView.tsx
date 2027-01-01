@@ -8,6 +8,7 @@ import Section from '@/buddies/components/ui/Section';
 import type { EventActions } from '@/buddies/hooks/useEvent';
 import { bracketRounds, isBye, isReady, standings } from '@/buddies/lib/venues/bracket';
 import { formatLabel, inLine, type EventDetail, type EventGame } from '@/buddies/lib/venues/events';
+import { liveScores } from '@/buddies/lib/venues/pepper';
 import BracketTree from './BracketTree';
 import EndEvent from './EndEvent';
 import EventTables from './EventTables';
@@ -30,7 +31,7 @@ function GameList({ event, title, games, hrefOf }: { event: EventDetail; title: 
                     <span className={`block truncate text-gray-900 dark:text-white ${s.won ? 'font-bold' : ''}`}>{s.name}</span>
                     <TeamPlayers event={event} entry={s.entry} />
                   </span>
-                  <span className="tabular-nums text-gray-600 dark:text-gray-300">{game.racks.length > 0 ? s.score : ''}</span>
+                  <span className="tabular-nums text-gray-600 dark:text-gray-300">{liveScores(event, game)?.[s.side - 1] ?? (game.racks.length > 0 ? s.score : '')}</span>
                 </span>
               ))}
             </span>

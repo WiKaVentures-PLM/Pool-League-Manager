@@ -9,6 +9,8 @@ import Section from '@/buddies/components/ui/Section';
 import type { EventActions } from '@/buddies/hooks/useEvent';
 import { secondFinal } from '@/buddies/lib/venues/bracket';
 import FinalScoreDialog from './FinalScoreDialog';
+import PepperScorer from './PepperScorer';
+import { SavedSheet } from './ScoreSheet';
 import Saving from './Saving';
 import TeamPlayers from './TeamPlayers';
 import {
@@ -29,6 +31,9 @@ export default function RackScorer({ event, game, actions }: { event: EventDetai
     setWon(null);
     actions.save(game.id, side, () => recordRack(game.id, racks + 1, side, score));
   };
+  const [one, two] = game.sides.map((s) => s.entry);
+  /** Pepper that is still being played. */
+  const byHand = event.scoring === 'pepper' && game.status === 'scheduled' && one !== null && two !== null ? [one, two] as const : null;
   const next = secondFinal(event.games, game);
 
   return (
@@ -36,7 +41,15 @@ export default function RackScorer({ event, game, actions }: { event: EventDetai
       <p className="text-sm text-gray-500 dark:text-gray-400 text-center mb-3">
         {event.game} · {formatLabel(event.format, event.target)}
       </p>
-      <div className="grid grid-cols-2 gap-3 mb-3">
+      {byHand ? (
+        <PepperScorer
+          event={event}
+          sides={byHand}
+          actions={actions}
+          canPlay={canPlay}
+          onFinal={(entry) => setWon(game.sides.find((s) => s.entry === entry)!.side)}
+        />
+      ) : <div className="grid grid-cols-2 gap-3 mb-3">
         {game.sides.map((s) => (
           <button
             key={s.side}
@@ -57,12 +70,13 @@ export default function RackScorer({ event, game, actions }: { event: EventDetai
             </span>
           </button>
         ))}
-      </div>
+      </div>}
       <p role="status" className="text-sm text-center mb-4 min-h-[1.25rem]">
         {pending ? <Saving />
-          : canPlay ? <span className="text-gray-500">Tap whoever won {event.format === 'single' ? 'the game' : `${unit} ${racks + 1}`}</span>
+          : canPlay && byHand ? null : canPlay ? <span className="text-gray-500">Tap whoever won {event.format === 'single' ? 'the game' : `${unit} ${racks + 1}`}</span>
             : winner ? <span className="font-semibold text-gray-900 dark:text-white">{winner.name} wins</span> : null}
       </p>
+      {event.scoring === 'pepper' && game.status === 'completed' && <SavedSheet event={event} game={game} className="mb-6" />}
       {next && (
         <p className="text-sm text-center text-gray-600 dark:text-gray-300 mb-4">
           Both have lost once now.{' '}

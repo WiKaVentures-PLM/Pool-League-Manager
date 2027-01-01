@@ -17,10 +17,13 @@ import {
   hasFinalScore, joinLine, joinTable, leaveTable, listPairNames, pairKey, recordTableGame, resumeEvent, rotationLabel, setTable, teamSize, undoTableGame,
   type EventDetail, type FinalScore,
 } from '@/buddies/lib/venues/events';
+import { handsOf } from '@/buddies/lib/venues/pepper';
 import { pairsOf, tableRecords } from '@/buddies/lib/venues/open-table';
 import EndEvent from './EndEvent';
 import EventTables, { CardTableCount } from './EventTables';
 import FinalScoreDialog from './FinalScoreDialog';
+import PepperScorer from './PepperScorer';
+import { PastGame } from './ScoreSheet';
 import PlayerPicker from './PlayerPicker';
 import RenamePair from './RenamePair';
 import Saving from './Saving';
@@ -98,6 +101,7 @@ export default function OpenTableView({ event, actions }: { event: EventDetail; 
   const nameOf = (entry: number) => event.entries.find((e) => e.entry === entry)?.name ?? 'Former player';
   const scores = tableRecords(event);
   const winsOf = (entry: number) => scores.find((s) => s.entry === entry)?.wins ?? 0;
+  const winsText = (entry: number) => `${winsOf(entry)} win${winsOf(entry) === 1 ? '' : 's'} tonight`;
   const pointsOf = (entry: number) => scores.find((s) => s.entry === entry)?.points ?? 0;
   const scored = hasFinalScore(event);
   const twoTeams = state.rotation === 'two_teams';
@@ -110,6 +114,8 @@ export default function OpenTableView({ event, actions }: { event: EventDetail; 
     setWon(null);
     actions.save(`table-${tableOf(entry)}`, entry, () => recordTableGame(event.id, played.length + 1, entry, otherSide(entry), score));
   };
+  /** With one table, a game in progress is undone hand by hand first. */
+  const midGame = !several && handsOf(event, tables[0].sides).length > 0;
   const close = () => { setDialog(null); actions.clearError(); };
   const show = (which: 'add' | 'join' | 'pick') => { actions.clearError(); setNext([]); setDialog(which); };
 
@@ -135,6 +141,9 @@ export default function OpenTableView({ event, actions }: { event: EventDetail; 
                     {canPlay && <Button size="sm" variant="ghost" disabled={pending} onClick={() => { setChanging(t); show('pick'); }}>Change Who Plays</Button>}
                   </div>
                 )}
+                {event.scoring === 'pepper' ? (
+                  <PepperScorer key={table.sides.join()} event={event} sides={table.sides} actions={actions} canPlay={canPlay} onFinal={setWon} note={winsText} />
+                ) : <>
                 <div className="grid grid-cols-2 gap-3 mb-2">
                   {table.sides.map((entry, i) => (
                     <button
@@ -151,7 +160,7 @@ export default function OpenTableView({ event, actions }: { event: EventDetail; 
                       {twoTeams && (
                         <span data-testid={`total-${i + 1}`} className="text-5xl font-bold tabular-nums text-gray-900 dark:text-white mt-2">{pointsOf(entry)}</span>
                       )}
-                      <span className="text-xs text-gray-500 mt-1">{winsOf(entry)} win{winsOf(entry) === 1 ? '' : 's'} tonight</span>
+                      <span className="text-xs text-gray-500 mt-1">{winsText(entry)}</span>
                     </button>
                   ))}
                 </div>
@@ -159,6 +168,7 @@ export default function OpenTableView({ event, actions }: { event: EventDetail; 
                   {saving !== undefined ? <Saving />
                     : canPlay ? <span className="text-gray-500">Tap whoever won</span> : <span className="text-gray-500">On the table now</span>}
                 </p>
+                </>}
               </section>
             );
           })}
@@ -179,14 +189,14 @@ export default function OpenTableView({ event, actions }: { event: EventDetail; 
 
       {canPlay && (
         <div className="mb-6">
-          <div className={`grid gap-3 ${twoTeams || several ? '' : 'grid-cols-2'}`}>
-            <Button variant="secondary" disabled={!last || actions.busy || pending} onClick={() => void actions.run(() => undoTableGame(event.id, last.position!))}>
-              <Undo2 className="w-4 h-4 mr-1" /> Undo Last
-            </Button>
+          <div className={`grid gap-3 ${twoTeams || several || midGame ? '' : 'grid-cols-2'}`}>
+            {!midGame && <Button variant="secondary" disabled={!last || actions.busy || pending} onClick={() => void actions.run(() => undoTableGame(event.id, last.position!))}>
+              <Undo2 className="w-4 h-4 mr-1" /> Undo Last{event.scoring === 'pepper' && ' Game'}
+            </Button>}
             {!twoTeams && !several && <Button variant="secondary" disabled={pending} onClick={() => { setChanging(0); show('pick'); }}>Change Who Plays</Button>}
           </div>
-          {several && last && (
-            <p className="mt-1 text-center text-xs text-gray-500">Last: {last.sides.find((side) => side.won)?.name} beat {last.sides.find((side) => !side.won)?.name}</p>
+          {(several || (event.scoring === 'pepper' && !midGame)) && last && (
+            <p className="mt-1 text-center text-xs text-gray-500">Last: {last.sides.find((side) => side.won)?.name} beat {last.sides.find((side) => !side.won)?.name}{event.scoring === 'pepper' && ` ${last.sides.find((side) => side.won)?.score} to ${last.sides.find((side) => !side.won)?.score}`}</p>
           )}
         </div>
       )}
@@ -243,6 +253,7 @@ export default function OpenTableView({ event, actions }: { event: EventDetail; 
             {[...played].reverse().map((g) => {
               const winner = g.sides.find((s) => s.won);
               const loser = g.sides.find((s) => !s.won);
+              if (event.scoring === 'pepper') return <PastGame key={g.id} event={event} game={g} />;
               return (
                 <p key={g.id} className="px-4 py-2 text-sm text-gray-600 dark:text-gray-300">
                   <span className="text-gray-400 tabular-nums mr-2">{g.position}</span>
