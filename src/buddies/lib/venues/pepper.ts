@@ -1,4 +1,4 @@
-import type { EventDetail, EventGame, Mode } from './events';
+import type { EventDetail, EventGame } from './events';
 
 /** little: takes every trick. big: the same, for double. */
 export type Call = 'bid' | 'little' | 'big';
@@ -23,8 +23,8 @@ export type NewHand = Omit<Hand, 'bidder_points' | 'other_points'>;
 
 type Sides = readonly [number, number];
 
-/** 24 cards for four people, 48 for six. */
-export const usualTricks = (mode: Mode) => (mode === 'triples' ? 8 : 6);
+/** 24 cards between four people. */
+export const USUAL_TRICKS = 6;
 
 export const bidValue = (call: Call, bid: number, tricks: number) => (call === 'bid' ? bid : call === 'little' ? tricks : 2 * tricks);
 

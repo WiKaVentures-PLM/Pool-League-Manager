@@ -18,7 +18,7 @@ import { useLoad } from '@/buddies/hooks/useLoad';
 import { generateTeamName } from '@/buddies/lib/team-names';
 import { getVenue, peopleIn } from '@/buddies/lib/venues/api';
 import {
-  MOST_CARD_TABLES, listGameTypes, listPairNames, pairKey, startCards, teamSize, type BracketType, type CardStyle, type Mode,
+  MOST_CARD_TABLES, PEPPER, listGameTypes, listPairNames, pairKey, startCards, teamSize, type BracketType, type CardStyle, type Mode,
 } from '@/buddies/lib/venues/events';
 import { inGroups, shuffle } from '@/buddies/lib/venues/setup';
 
@@ -112,15 +112,18 @@ export default function PlayCardsPage() {
       <Card className="mb-6 space-y-5">
         <Stepper label="How many tables?" value={tables} min={1} max={MOST_CARD_TABLES} onChange={setTables} />
         <Choice label="How to play" options={canRunTournament ? STYLES : STYLES.slice(0, 2)} value={style} onChange={setStyle} />
-        <Choice
-          label="Players at a table"
-          options={[
-            { value: 'doubles' as Mode, label: '4 handed', hint: 'Teams of two' },
-            { value: 'triples' as Mode, label: '6 handed', hint: 'Teams of three' },
-          ]}
-          value={mode}
-          onChange={(next) => { setMode(next); change(picked, teamSize(next)); }}
-        />
+        {/* Pepper is always 4 handed */}
+        {type.id !== PEPPER && (
+          <Choice
+            label="Players at a table"
+            options={[
+              { value: 'doubles' as Mode, label: '4 handed', hint: 'Teams of two' },
+              { value: 'triples' as Mode, label: '6 handed', hint: 'Teams of three' },
+            ]}
+            value={mode}
+            onChange={(next) => { setMode(next); change(picked, teamSize(next)); }}
+          />
+        )}
         {style === 'tournament' && (
           <Choice
             label="Bracket"

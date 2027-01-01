@@ -9,7 +9,7 @@ import Modal from '@/buddies/components/ui/Modal';
 import Stepper from '@/buddies/components/ui/Stepper';
 import type { EventActions } from '@/buddies/hooks/useEvent';
 import { recordHand, undoHand, type EventDetail } from '@/buddies/lib/venues/events';
-import { bidValue, handsOf, plain, scoreHand, signed, totalOf, usualTricks, type Call, type NewHand } from '@/buddies/lib/venues/pepper';
+import { USUAL_TRICKS, bidValue, handsOf, plain, scoreHand, signed, totalOf, type Call, type NewHand } from '@/buddies/lib/venues/pepper';
 import Saving from './Saving';
 import ScoreSheet from './ScoreSheet';
 import TeamPlayers from './TeamPlayers';
@@ -135,7 +135,7 @@ export default function PepperScorer({ event, sides, actions, canPlay, onFinal, 
           <HandForm
             bidder={nameOf(bidder)}
             other={nameOf(otherOf(bidder))}
-            tricks={event.tricks ?? usualTricks(event.mode)}
+            tricks={event.tricks ?? USUAL_TRICKS}
             onSave={(values) => {
               const hand: NewHand = { id: uuid(), number: hands.length + 1, bidder, other: otherOf(bidder), ...values };
               setBidder(null);
