@@ -337,6 +337,12 @@ export const recordHand = (eventId: string, hand: NewHand) =>
     p_call: hand.call, p_bid: hand.bid, p_taken: hand.taken, p_tricks: hand.tricks,
   });
 
+/** Starts from a score, or corrects it. id is made by the app, as for a hand. */
+export const setScore = (eventId: string, id: string, number: number, [one, two]: readonly [number, number], [oneScore, twoScore]: [number, number]) =>
+  rpc<void>('set_hands_score', {
+    p_id: id, p_event_id: eventId, p_number: number, p_one: one, p_two: two, p_one_score: oneScore, p_two_score: twoScore,
+  });
+
 export const undoHand = (eventId: string, [one, two]: readonly [number, number], number: number) =>
   rpc<void>('undo_hand', { p_event_id: eventId, p_one: one, p_two: two, p_number: number });
 

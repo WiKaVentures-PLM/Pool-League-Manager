@@ -20,17 +20,17 @@ export default function ScoreSheet({ event, sides, hands }: { event: EventDetail
         </tr>
       </thead>
       <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-        {sheetRows(hands, sides).map(({ hand, scored, total }) => (
+        {sheetRows(hands, sides).map(({ hand, number, scored, total }) => (
           <tr key={hand.id}>
             <th scope="row" className="px-3 py-2 text-left font-normal">
-              <span className="font-medium">{hand.number}</span>
-              <span className="block text-xs text-gray-500 dark:text-gray-400">{callLabel(hand)}{(hand.call === 'bid' || hand.taken < hand.tricks) && `, took ${hand.taken}`}</span>
+              {number && <span className="block font-medium">{number}</span>}
+              <span className="block text-xs text-gray-500 dark:text-gray-400">{number ? callLabel(hand) : 'Score set'}{number && (hand.call === 'bid' || hand.taken < hand.tricks) && `, took ${hand.taken}`}</span>
             </th>
             {sides.map((entry, i) => (
               <td key={entry} className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
-                <span className={`mr-3 ${scored[i] < 0 ? 'text-red-600 dark:text-red-400' : entry === hand.bidder ? 'font-medium text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}`}>
+                {number && <span className={`mr-3 ${scored[i] < 0 ? 'text-red-600 dark:text-red-400' : entry === hand.bidder ? 'font-medium text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}`}>
                   {signed(scored[i])}
-                </span>{' '}
+                </span>}{' '}
                 <span className="inline-block w-8 text-lg font-bold">{plain(total[i])}</span>
               </td>
             ))}

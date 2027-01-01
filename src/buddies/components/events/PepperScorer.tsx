@@ -8,9 +8,10 @@ import Card from '@/buddies/components/ui/Card';
 import Modal from '@/buddies/components/ui/Modal';
 import Stepper from '@/buddies/components/ui/Stepper';
 import type { EventActions } from '@/buddies/hooks/useEvent';
-import { recordHand, undoHand, type EventDetail } from '@/buddies/lib/venues/events';
+import { recordHand, setScore, undoHand, type EventDetail } from '@/buddies/lib/venues/events';
 import { USUAL_TRICKS, bidValue, handsOf, plain, scoreHand, signed, totalOf, type Call, type NewHand } from '@/buddies/lib/venues/pepper';
 import Saving from './Saving';
+import ScoreInput, { parseScore } from './ScoreInput';
 import ScoreSheet from './ScoreSheet';
 import TeamPlayers from './TeamPlayers';
 
@@ -69,6 +70,31 @@ function HandForm({ bidder, other, tricks: usual, onSave }: HandFormProps) {
   );
 }
 
+interface ScoreFormProps {
+  names: [string, string];
+  score: [number, number];
+  target: number;
+  actions: EventActions;
+  onSave: (score: [number, number]) => void;
+}
+
+function ScoreForm({ names, score, target, actions, onSave }: ScoreFormProps) {
+  const [text, setText] = useState(score.map(String));
+  const [one, two] = text.map(parseScore);
+  const ends = one !== undefined && two !== undefined && one !== two && Math.max(one, two) >= target;
+  const same = one === score[0] && two === score[1];
+  return (
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (one !== undefined && two !== undefined && !ends && !same) onSave([one, two]); }}>
+      {names.map((name, i) => (
+        <ScoreInput key={i} id={`set-score-${i + 1}`} label={name} value={text[i]} onChange={(next) => setText(text.map((old, n) => (n === i ? next : old)))} />
+      ))}
+      {ends && <p role="alert" className="text-sm text-red-500">{target} or more wins the game. Use Enter Final Score for that.</p>}
+      {actions.error && <p role="alert" className="text-sm text-red-500">{actions.error}</p>}
+      <Button type="submit" className="w-full" disabled={actions.busy || one === undefined || two === undefined || ends || same}>Save Score</Button>
+    </form>
+  );
+}
+
 interface PepperScorerProps {
   event: EventDetail;
   sides: readonly [number, number];
@@ -84,6 +110,8 @@ interface PepperScorerProps {
 export default function PepperScorer({ event, sides, actions, canPlay, onFinal, note }: PepperScorerProps) {
   const [bidder, setBidder] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
+  /** The id of a typed in score, while it is being typed. */
+  const [setting, setSetting] = useState<string | null>(null);
   const nameOf = (entry: number) => event.entries.find((e) => e.entry === entry)?.name ?? 'Former player';
   const otherOf = (entry: number) => (entry === sides[0] ? sides[1] : sides[0]);
   const hands = handsOf(event, sides);
@@ -120,13 +148,14 @@ export default function PepperScorer({ event, sides, actions, canPlay, onFinal, 
         </Card>
       )}
       {canPlay && (
-        <div className="mb-3 flex gap-3">
+        <div className="mb-3 grid grid-cols-2 gap-3">
           {hands.length > 0 && (
-            <Button variant="secondary" className="flex-1" disabled={actions.busy || saving} onClick={() => void actions.run(() => undoHand(event.id, sides, hands.length))}>
-              <Undo2 className="mr-1 h-4 w-4" /> Undo Last Hand
+            <Button variant="secondary" disabled={actions.busy || saving} onClick={() => void actions.run(() => undoHand(event.id, sides, hands.length))}>
+              <Undo2 className="mr-1 h-4 w-4" /> {hands[hands.length - 1].call === 'set' ? 'Undo Score Edit' : 'Undo Last Hand'}
             </Button>
           )}
-          <Button variant="ghost" className="flex-1 text-gray-600 dark:text-gray-300" disabled={actions.busy || saving} onClick={() => setAsking(true)}>Enter Final Score</Button>
+          <Button variant="secondary" disabled={actions.busy || saving} onClick={() => { actions.clearError(); setSetting(uuid()); }}>{hands.length > 0 ? 'Edit Score' : 'Set Starting Score'}</Button>
+          <Button variant="ghost" className={`text-gray-600 dark:text-gray-300 ${hands.length > 0 ? 'col-span-2' : ''}`} disabled={actions.busy || saving} onClick={() => setAsking(true)}>Enter Final Score</Button>
         </div>
       )}
 
@@ -141,6 +170,17 @@ export default function PepperScorer({ event, sides, actions, canPlay, onFinal, 
               setBidder(null);
               actions.save(key, hand, () => recordHand(event.id, hand));
             }}
+          />
+        )}
+      </Modal>
+      <Modal isOpen={setting !== null} onClose={() => { setSetting(null); actions.clearError(); }} title={hands.length > 0 ? 'Edit score' : 'Starting score'}>
+        {setting !== null && (
+          <ScoreForm
+            names={[nameOf(sides[0]), nameOf(sides[1])]}
+            score={total}
+            target={target}
+            actions={actions}
+            onSave={async (score) => { if (await actions.run(() => setScore(event.id, setting, hands.length + 1, sides, score))) setSetting(null); }}
           />
         )}
       </Modal>

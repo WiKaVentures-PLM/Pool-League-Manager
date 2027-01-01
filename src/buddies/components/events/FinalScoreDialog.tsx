@@ -5,6 +5,7 @@ import Button from '@/buddies/components/ui/Button';
 import Input from '@/buddies/components/ui/Input';
 import Modal from '@/buddies/components/ui/Modal';
 import type { FinalScore } from '@/buddies/lib/venues/events';
+import ScoreInput, { parseScore } from './ScoreInput';
 
 interface FormProps {
   winner: string;
@@ -13,12 +14,10 @@ interface FormProps {
   onSave: (score: FinalScore) => void;
 }
 
-const parse = (text: string) => (/^-?\d{1,3}$/.test(text) ? Number(text) : undefined);
-
 function Form({ winner, loser, playTo, onSave }: FormProps) {
   const [won, setWon] = useState(playTo === null ? '' : String(playTo));
   const [lost, setLost] = useState('');
-  const score = [parse(won), parse(lost)];
+  const score = [parseScore(won), parseScore(lost)];
   const wrong = score[0] !== undefined && score[1] !== undefined && score[0] <= score[1];
   return (
     <form
@@ -29,22 +28,7 @@ function Form({ winner, loser, playTo, onSave }: FormProps) {
       }}
     >
       <Input id="winner-score" label={`${winner} (won)`} inputMode="numeric" value={won} onChange={(e) => setWon(e.target.value.replace(/\D/g, '').slice(0, 3))} />
-      <div className="flex items-end gap-2">
-        <div className="min-w-0 flex-1">
-          <Input
-            id="loser-score"
-            label={loser}
-            inputMode="numeric"
-            autoFocus
-            value={lost}
-            onChange={(e) => setLost((e.target.value.trim().startsWith('-') ? '-' : '') + e.target.value.replace(/\D/g, '').slice(0, 3))}
-          />
-        </div>
-        {/* Number keypads on phones have no minus sign */}
-        <Button type="button" variant="secondary" aria-label="Below zero" aria-pressed={lost.startsWith('-')} onClick={() => setLost(lost.startsWith('-') ? lost.slice(1) : `-${lost}`)}>
-          +/−
-        </Button>
-      </div>
+      <ScoreInput id="loser-score" label={loser} autoFocus value={lost} onChange={setLost} />
       {wrong && <p role="alert" className="text-sm text-red-500">The winner needs the higher score.</p>}
       <Button type="submit" className="w-full" disabled={score[0] === undefined || score[1] === undefined || wrong}>Save Score</Button>
     </form>

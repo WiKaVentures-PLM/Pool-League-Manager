@@ -89,6 +89,33 @@ SELECT pg_temp.expect('undo the hand', 'owner', pg_temp.unhand('t', 1, 2, 1), ''
 SELECT pg_temp.expect('then the game', 'owner', format('select undo_table_game(%s, 1)::text', pg_temp.v('t')), '');
 SELECT pg_temp.is('back before its last hand', pg_temp.now('t', 1, 2), '42-42');
 
+-- Typing in the score
+CREATE FUNCTION pg_temp.setto(key text, n int, a int, b int, sa int, sb int, id uuid DEFAULT gen_random_uuid()) RETURNS text LANGUAGE sql AS $$
+  SELECT format('select set_hands_score(%L, %s, %L, %L, %L, %L, %L)::text', id, pg_temp.v(key), n, a, b, sa, sb) $$;
+INSERT INTO v SELECT 's', pg_temp.run('owner', pg_temp.cards('two_teams', 1, 2));
+SELECT pg_temp.expect('start from a score', 'owner', q, '') FROM (SELECT pg_temp.setto('s', 1, 2, 1, -5, 30, pg_temp.id('set1')) q) x, generate_series(1, 2);
+SELECT pg_temp.is('once', pg_temp.now('s', 1, 2), '30--5');
+SELECT pg_temp.expect('play on', 'owner', pg_temp.hand('s', 2, 2, 1, 'bid', 4, 4, 8), '');
+SELECT pg_temp.expect('correct it', 'owner', pg_temp.setto('s', 3, 1, 2, 20, 10), '');
+SELECT pg_temp.is('corrected', pg_temp.now('s', 1, 2), '20-10');
+SELECT pg_temp.expect('tricks are remembered', 'owner', pg_temp.detail('s', '{tricks}'), '8');
+SELECT pg_temp.expect('undo it', 'owner', pg_temp.unhand('s', 1, 2, 3), '');
+SELECT pg_temp.is('as it was', pg_temp.now('s', 1, 2), '34--1');
+SELECT pg_temp.expect('someone scored meanwhile', 'owner', pg_temp.setto('s', 2, 1, 2, 20, 10), 'ERROR The score has%');
+SELECT pg_temp.expect('no change', 'owner', pg_temp.setto('s', 3, 1, 2, 34, -1), 'ERROR That is the score%');
+SELECT pg_temp.expect('not a win', 'owner', pg_temp.setto('s', 3, 1, 2, 42, 10), 'ERROR That score ends%');
+SELECT pg_temp.expect('missing one', 'owner', pg_temp.setto('s', 3, 1, 2, 12, NULL), 'ERROR Type both%');
+SELECT pg_temp.expect('silly', 'owner', pg_temp.setto('s', 3, 1, 2, 12, -5000), 'ERROR That score is too%');
+SELECT pg_temp.expect('not playing', 'owner', pg_temp.setto('s', 1, 1, 3, 12, 5), 'ERROR The score has%');
+SELECT pg_temp.expect('not by a stranger', 'stranger', pg_temp.setto('s', 3, 1, 2, 12, 5), 'ERROR You cannot%');
+SELECT pg_temp.expect('nor signed out', 'anon', pg_temp.setto('s', 3, 1, 2, 12, 5), 'ERROR permission denied%');
+SELECT pg_temp.expect('a tie at 42 may go on', 'owner', pg_temp.setto('s', 3, 1, 2, 42, 42), '');
+SELECT pg_temp.expect('next hand wins', 'owner', pg_temp.hand('s', 4, 1, 2, 'little', NULL, 6), '');
+SELECT pg_temp.expect('49 to 42', 'owner', format('select concat(event_detail(%s) #>> ''{games,0,sides,0,score}'', '' '', event_detail(%1$s) #>> ''{games,0,sides,1,score}'')', pg_temp.v('s')), '49 42');
+SELECT pg_temp.expect('undo the win', 'owner', format('select undo_table_game(%s, 1)::text', pg_temp.v('s')), '');
+SELECT pg_temp.is('back to the tie', pg_temp.now('s', 1, 2), '42-42');
+SELECT pg_temp.expect('throw it away', 'owner', format('select end_event(%s, true)::text', pg_temp.v('s')), '');
+
 -- Only the bidder's rival reaching 42 also wins
 SELECT pg_temp.expect('missing can hand over the game', 'owner', pg_temp.hand('t', 12, 1, 2, 'bid', 5, 4), '');
 SELECT pg_temp.expect('others win', 'owner', pg_temp.detail('t', '{games,0,sides,1,won}'), 'true');
@@ -140,6 +167,8 @@ SELECT pg_temp.is('and table 2 still goes on', pg_temp.now('k', 3, 4), '5-1');
 INSERT INTO v SELECT 'c', pg_temp.run('owner', replace(pg_temp.cards('tournament', 1, 4), '''doubles'', 1)', '''doubles'', 1, ''Cup'', ''single'')'));
 SELECT pg_temp.expect('a tournament hand', 'owner', pg_temp.hand('c', 1, 1, 4, 'bid', 4, 4), '');
 SELECT pg_temp.expect('teams that do not meet', 'owner', pg_temp.hand('c', 1, 1, 2, 'bid', 4, 4), 'ERROR The score has%');
+SELECT pg_temp.expect('set a tournament score', 'owner', pg_temp.setto('c', 2, 4, 1, 0, 4), '');
+SELECT pg_temp.expect('not for teams that do not meet', 'owner', pg_temp.setto('c', 1, 1, 2, 5, 4), 'ERROR The score has%');
 SELECT pg_temp.win('c', 1, 4) \g /dev/null
 SELECT pg_temp.expect('goes through', 'owner', format('select count(*) from games where event_id = %s and status = ''completed''', pg_temp.v('c')), '1');
 SELECT pg_temp.win('c', 2, 3) \g /dev/null
@@ -147,7 +176,7 @@ SELECT pg_temp.expect('the final', 'owner', pg_temp.hand('c', 1, 2, 1, 'bid', 4,
 SELECT pg_temp.expect('has started, so no undo', 'owner', format('select undo_rack(%s, 1)::text', pg_temp.game('c', 1)), 'ERROR The next match%');
 SELECT pg_temp.expect('take back its hand', 'owner', pg_temp.unhand('c', 1, 2, 1), '');
 SELECT pg_temp.expect('now it can', 'owner', format('select undo_rack(%s, 1)::text', pg_temp.game('c', 1)), '');
-SELECT pg_temp.is('before its last hand', pg_temp.now('c', 1, 4), '32-2');
+SELECT pg_temp.is('before its last hand', pg_temp.now('c', 1, 4), '32-0');
 SELECT pg_temp.win('c', 1, 4) \g /dev/null
 SELECT pg_temp.win('c', 2, 1) \g /dev/null
 SELECT pg_temp.expect('and it is over', 'owner', pg_temp.detail('c', '{status}'), 'completed');

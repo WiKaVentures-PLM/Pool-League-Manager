@@ -37,7 +37,7 @@ export function PepperSlide({ event, sides, king, below }: { event: EventDetail;
   const cell = (row: SheetRow, i: 0 | 1) => (
     <td className={`whitespace-nowrap tabular-nums ${i === 0 ? 'text-left' : 'text-right'}`}>
       {i === 0 && <span className="inline-block w-14 text-3xl font-black">{plain(row.total[0])}</span>}
-      <span className={`inline-block w-12 text-xl font-bold ${row.scored[i] < 0 ? 'text-red-400' : 'text-gray-300'}`}>{signed(row.scored[i])}</span>
+      <span className={`inline-block w-12 text-xl font-bold ${row.scored[i] < 0 ? 'text-red-400' : 'text-gray-300'}`}>{row.number && signed(row.scored[i])}</span>
       {i === 1 && <span className="inline-block w-14 text-3xl font-black">{plain(row.total[1])}</span>}
     </td>
   );

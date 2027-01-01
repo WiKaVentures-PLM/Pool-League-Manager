@@ -26,6 +26,12 @@ describe('the score sheet', () => {
     expect(rows.map((r) => r.scored)).toEqual([[1, 5], [-5, 2]]);
     expect(rows.map((r) => r.total)).toEqual([[1, 5], [-4, 7]]);
   });
+  it('a typed in score is a row without a hand number', () => {
+    const set: Hand = { ...hands[0], id: 'set', call: 'set', bidder_points: 20, other_points: 15 };
+    const rows = sheetRows([set, hands[0]], [1, 2]);
+    expect(rows.map((r) => r.number)).toEqual([null, 1]);
+    expect(rows.map((r) => r.total)).toEqual([[20, 15], [25, 16]]);
+  });
   it('leaves out other tables', () => expect(totalOf({ hands }, [3, 4])).toEqual([3, 3]));
   it('starts at nothing', () => expect(totalOf({ hands }, [1, 5])).toEqual([0, 0]));
   it('shows the sign', () => expect([5, 0, -4].map(signed)).toEqual(['+5', '0', '−4']));
