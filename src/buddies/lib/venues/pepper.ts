@@ -1,6 +1,6 @@
 import type { EventDetail, EventGame } from './events';
 
-/** little: takes every trick. big: the same, for double. */
+/** little and big: a call to take every trick, for LITTLE or BIG points. */
 export type Call = 'bid' | 'little' | 'big';
 
 export interface Hand {
@@ -26,13 +26,15 @@ type Sides = readonly [number, number];
 /** 24 cards between four people. */
 export const USUAL_TRICKS = 6;
 
-export const bidValue = (call: Call, bid: number, tricks: number) => (call === 'bid' ? bid : call === 'little' ? tricks : 2 * tricks);
+const LITTLE = 7;
+const BIG = 14;
+export const bidValue = (call: Call, bid: number) => (call === 'bid' ? bid : call === 'little' ? LITTLE : BIG);
 
 /** What the bidding team and the other team score. The database works it out the same way. */
 export function scoreHand(call: Call, bid: number, taken: number, tricks: number): [number, number] {
-  const value = bidValue(call, bid, tricks);
-  const made = taken >= Math.min(value, tricks);
-  return [made ? (call === 'big' ? value : taken) : -value, tricks - taken];
+  const value = bidValue(call, bid);
+  const made = taken >= (call === 'bid' ? bid : tricks);
+  return [made ? (call === 'bid' ? taken : value) : -value, tricks - taken];
 }
 
 /** The hands so far of the game these two are playing. */

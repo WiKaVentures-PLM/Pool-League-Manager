@@ -32,13 +32,13 @@ SELECT pg_temp.is('scores the tricks', pg_temp.now('t', 1, 2), '5-1');
 SELECT pg_temp.expect('bid 4, took 3', 'owner', pg_temp.hand('t', 2, 2, 1, 'bid', 4, 3), '');
 SELECT pg_temp.is('loses the bid, others score theirs', pg_temp.now('t', 1, 2), '8--3');
 SELECT pg_temp.expect('little pepper', 'owner', pg_temp.hand('t', 3, 1, 2, 'little', NULL, 6), '');
-SELECT pg_temp.is('is all the tricks', pg_temp.now('t', 1, 2), '14--3');
+SELECT pg_temp.is('is 7', pg_temp.now('t', 1, 2), '15--3');
 SELECT pg_temp.expect('big pepper', 'owner', pg_temp.hand('t', 4, 2, 1, 'big', NULL, 6), '');
-SELECT pg_temp.is('is double', pg_temp.now('t', 1, 2), '14-9');
+SELECT pg_temp.is('is 14', pg_temp.now('t', 1, 2), '15-11');
 SELECT pg_temp.expect('big pepper missed', 'owner', pg_temp.hand('t', 5, 1, 2, 'big', NULL, 5), '');
-SELECT pg_temp.is('loses double', pg_temp.now('t', 1, 2), '2-10');
+SELECT pg_temp.is('loses 14', pg_temp.now('t', 1, 2), '1-12');
 SELECT pg_temp.expect('little pepper missed', 'owner', pg_temp.hand('t', 6, 2, 1, 'little', NULL, 4), '');
-SELECT pg_temp.is('loses all the tricks', pg_temp.now('t', 1, 2), '4-4');
+SELECT pg_temp.is('loses 7', pg_temp.now('t', 1, 2), '3-5');
 
 SELECT pg_temp.expect('two phones, one hand', 'owner', pg_temp.hand('t', 6, 2, 1, 'bid', 4, 4), 'ERROR The score has%');
 SELECT pg_temp.expect('not before its turn', 'owner', pg_temp.hand('t', 9, 2, 1, 'bid', 4, 4), 'ERROR The score has%');
@@ -59,19 +59,19 @@ SELECT pg_temp.expect('nor written', 'owner', 'delete from card_hands', 'ERROR p
 SELECT pg_temp.expect('helpers are private: ' || f, 'owner', 'select ' || f || '::text', 'ERROR permission denied%') FROM unnest(ARRAY['hands_score(null, 1, 2)', 'reopen_hands(null)', 'hand_row(null)']) f;
 
 SELECT pg_temp.expect('sent twice', 'owner', q, '') FROM (SELECT pg_temp.hand('t', 7, 1, 2, 'bid', 4, 6, 6, pg_temp.id('hand7')) q) x, generate_series(1, 2);
-SELECT pg_temp.is('counts once', pg_temp.now('t', 1, 2), '10-4');
+SELECT pg_temp.is('counts once', pg_temp.now('t', 1, 2), '9-5');
 SELECT pg_temp.expect('undo', 'owner', pg_temp.unhand('t', 2, 1, 7), '');
-SELECT pg_temp.is('takes it back', pg_temp.now('t', 1, 2), '4-4');
+SELECT pg_temp.is('takes it back', pg_temp.now('t', 1, 2), '3-5');
 SELECT pg_temp.expect('undo only the last', 'owner', pg_temp.unhand('t', 1, 2, 3), 'ERROR The score has%');
 
--- 4-4, then double tricks: ends in a tie at 46, so one more
+-- 3-5, then big peppers on both sides, to a tie at 42
 SELECT pg_temp.expect('eight tricks a hand', 'owner', pg_temp.hand('t', 7, 1, 2, 'big', NULL, 8, 8), '');
 SELECT pg_temp.expect('remembered', 'owner', pg_temp.detail('t', '{tricks}'), '8');
 SELECT pg_temp.expect('other team too', 'owner', pg_temp.hand('t', 8, 2, 1, 'big', NULL, 8, 8), '');
 SELECT pg_temp.expect('big again', 'owner', pg_temp.hand('t', 9, 1, 2, 'big', NULL, 8, 8), '');
 SELECT pg_temp.expect('and again', 'owner', pg_temp.hand('t', 10, 2, 1, 'big', NULL, 8, 8), '');
-SELECT pg_temp.is('36 each', pg_temp.now('t', 1, 2), '36-36');
-SELECT pg_temp.expect('six each', 'owner', pg_temp.hand('t', 11, 1, 2, 'bid', 6, 6, 12), '');
+SELECT pg_temp.is('nearly there', pg_temp.now('t', 1, 2), '31-33');
+SELECT pg_temp.expect('a long hand', 'owner', pg_temp.hand('t', 11, 1, 2, 'bid', 11, 11, 20), '');
 SELECT pg_temp.is('a tie at 42 plays on', pg_temp.now('t', 1, 2), '42-42');
 SELECT pg_temp.expect('no game yet', 'owner', format('select jsonb_array_length(event_detail(%s) -> ''games'')', pg_temp.v('t')), '0');
 SELECT pg_temp.expect('next hand', 'owner', pg_temp.hand('t', 12, 1, 2, 'bid', 4, 4), '');
@@ -147,7 +147,7 @@ SELECT pg_temp.expect('the final', 'owner', pg_temp.hand('c', 1, 2, 1, 'bid', 4,
 SELECT pg_temp.expect('has started, so no undo', 'owner', format('select undo_rack(%s, 1)::text', pg_temp.game('c', 1)), 'ERROR The next match%');
 SELECT pg_temp.expect('take back its hand', 'owner', pg_temp.unhand('c', 1, 2, 1), '');
 SELECT pg_temp.expect('now it can', 'owner', format('select undo_rack(%s, 1)::text', pg_temp.game('c', 1)), '');
-SELECT pg_temp.is('before its last hand', pg_temp.now('c', 1, 4), '40-2');
+SELECT pg_temp.is('before its last hand', pg_temp.now('c', 1, 4), '32-2');
 SELECT pg_temp.win('c', 1, 4) \g /dev/null
 SELECT pg_temp.win('c', 2, 1) \g /dev/null
 SELECT pg_temp.expect('and it is over', 'owner', pg_temp.detail('c', '{status}'), 'completed');

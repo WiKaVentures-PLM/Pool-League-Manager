@@ -9,13 +9,13 @@ const hand = (number: number, bidder: number, other: number, call: Call, bid: nu
 describe('scoreHand', () => {
   it('gives the tricks when the bid is made', () => expect(scoreHand('bid', 4, 5, 6)).toEqual([5, 1]));
   it('takes the bid when it is missed', () => expect(scoreHand('bid', 4, 3, 6)).toEqual([-4, 3]));
-  it('little pepper is every trick', () => {
-    expect(scoreHand('little', 0, 6, 6)).toEqual([6, 0]);
-    expect(scoreHand('little', 0, 5, 6)).toEqual([-6, 1]);
+  it('little pepper is 7', () => {
+    expect(scoreHand('little', 0, 6, 6)).toEqual([7, 0]);
+    expect(scoreHand('little', 0, 5, 6)).toEqual([-7, 1]);
   });
-  it('big pepper is double', () => {
-    expect(scoreHand('big', 0, 8, 8)).toEqual([16, 0]);
-    expect(scoreHand('big', 0, 7, 8)).toEqual([-16, 1]);
+  it('big pepper is 14', () => {
+    expect(scoreHand('big', 0, 6, 6)).toEqual([14, 0]);
+    expect(scoreHand('big', 0, 5, 6)).toEqual([-14, 1]);
   });
 });
 

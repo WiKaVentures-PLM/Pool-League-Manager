@@ -43,7 +43,7 @@ function HandForm({ bidder, other, tricks: usual, onSave }: HandFormProps) {
           {(['little', 'big'] as const).map((call) => (
             <button key={call} type="button" aria-pressed={bid?.call === call} onClick={() => { setBid({ call, bid: 0 }); setTaken(tricks); }} className={`${tile(bid?.call === call)}`}>
               <span className="block text-sm font-semibold">{call === 'little' ? 'Little Pepper' : 'Big Pepper'}</span>
-              <span className="block text-xs text-gray-500 dark:text-gray-400">All {tricks}, for {bidValue(call, 0, tricks)}</span>
+              <span className="block text-xs text-gray-500 dark:text-gray-400">All {tricks}, for {bidValue(call, 0)}</span>
             </button>
           ))}
         </div>
